@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Comment Add/Remove </title>
+  <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); } } catch (e) { }</script>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      padding: 30px;
+    }
+
+    ul {
+      list-style-type: none;
+      /* 기본 불릿 제거 */
+      padding: 0;
+    }
+
+    li {
+      background-color: transparent;
+      margin: 5px 0;
+      padding: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      /* 클릭 가능하다는 표시 */
+    }
+
+    li:hover {
+      background-color: rgba(255, 107, 107, 0.15);
+      /* 마우스 올리면 삭제 경고색 */
+    }
+
+    /* 클릭 시 삭제 안내 툴팁 효과 (CSS 가상요소 활용) */
+    li:hover::after {
+      content: " (클릭하여 삭제)";
+      color: red;
+      font-size: 0.8em;
+      font-weight: bold;
+    }
+
+    /* 댓글 시간 표시 */
+    .time {
+      float: right;
+      margin-left: 10px;
+      color: var(--c-dim);
+      font-size: 0.8em;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+
+  <script>
+    // 댓글 추가 함수
+    function addComment() {
+      // 1. 사용자 입력 받기
+      var inputStr = document.getElementById("commentInput").value;
+
+      // 취소 버튼을 누르거나 내용이 없으면 종료
+      if (inputStr == null || inputStr.trim() == "") {
+        return;
+      }
+
+      // 2. 부모 요소(ul) 찾기
+      var parent = document.getElementById("commentList");
+
+      // 3. 새로운 요소(li) 생성 및 내용 채우기
+      var newLi = document.createElement("li");
+      newLi.innerHTML = '<span class="time">' + new Date().toLocaleString("ko-KR") + '</span>' + inputStr;
+
+      // 4. 클릭 시 삭제되는 이벤트 리스너 등록 (핵심!)
+      newLi.onclick = function () {
+        // this는 클릭된 자기 자신(li)을 의미함
+        var p = this.parentElement; // 부모(ul) 찾기
+        p.removeChild(this);        // 부모에게서 나를 떼어내기(삭제)
+      };
+
+      // 5. 트리에 추가 (Append)
+      parent.appendChild(newLi);
+      document.getElementById("commentInput").value = ""; // 입력창 비우기
+    }
+  </script>
+</head>
+
+<body>
+  <div class="window">
+
+    <div class="titlebar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">dongkyu@portfolio: ~/about</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="라이트 모드로 전환" title="라이트 모드로 전환">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      </button>
+    </div>
+
+    <header>
+      <h1>이름 : 한동규</h1>
+      <p class="subtitle typing">미래가 불확실한 컴공3학년 한동규입니다.</p>
+    </header>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <main>
+      <section>
+        <h2>DOM 구조 활용 : 댓글 추가 및 삭제</h2>
+        <p>아래 목록을 클릭하면 해당 항목이 삭제됩니다.</p>
+        <hr>
+
+        <!-- 댓글 창을 이용하여 댓글 작성  -->
+        <textarea id="commentInput" rows="4" placeholder="댓글을 입력하세요"></textarea>
+        <button onclick="addComment()">작성</button>
+
+        <!-- 댓글이 들어갈 목록 -->
+        <ul id="commentList">
+          <!-- 자바스크립트로 여기에 li가 추가됩니다 -->
+        </ul>
+
+      </section>
+    </main>
+
+    <footer>
+      <p class="copyright">/* &copy; <span id="year" class="hl"></span> 한동규. All rights reserved. */</p>
+      <p class="built">// built with <span class="hl">HTML</span> · <span class="hl">CSS</span> · <span
+          class="hl">JavaScript</span></p>
+    </footer>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>

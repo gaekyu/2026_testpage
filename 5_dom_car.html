@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Car Drive System </title>
+  <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); } } catch (e) { }</script>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      height: 100vh;
+      /* 스크롤바가 생기지 않게 */
+      overflow: hidden;
+    }
+
+    #car {
+      position: absolute;
+      /* 절대 위치 지정 */
+      left: 400px;
+      top: 280px;
+      /* 초기 x,y 좌표 */
+      width: 90px;
+      height: 41px;
+      /* 이 상자는 차체만 딱 감싸요. 전조등 불빛은 상자 밖으로 튀어나가요 */
+    }
+
+    #car svg {
+      display: block;
+      overflow: visible;
+      /* 상자 밖으로 나간 전조등 불빛도 보이게 */
+      width: 100%;
+      height: 100%;
+      filter: var(--car-glow);
+      /* 밤에 빛나게*/
+      transition: transform .15s;
+    }
+
+    /* 왼쪽으로 갈 때는 차 뒤집기 */
+    #car.left svg {
+      transform: scaleX(-1);
+    }
+
+    /* =============================================================
+       자동차 색상: 다크 / 라이트 모드에 따라 자동으로 바뀌어요
+       (해/달 버튼이 <html>의 data-theme 값을 바꾸면 여기가 따라 바뀜)
+       ============================================================= */
+    :root {
+      /* 다크 모드: 터미널 느낌의 형광 초록 */
+      --car-body: #39ff6a;   /* 차체 */
+      --car-glass: #0b2b16;  /* 유리창 */
+      --car-tire: #101810;   /* 타이어 */
+      --car-rim: #9bffb5;    /* 휠 */
+      --car-light: #fff3b0;  /* 전조등 */
+      --beam-opacity: 0.6;   /* 전조등 불빛 (밤에만 보임) */
+      --car-glow: drop-shadow(0 0 5px rgba(57, 255, 106, .55));
+    }
+
+    :root[data-theme="light"] {
+      /* 라이트 모드: 원래 쓰던 보라색 차 */
+      --car-body: #8250df;
+      --car-glass: #dce8f7;
+      --car-tire: #24292f;
+      --car-rim: #d0d7de;
+      --car-light: #f2cc60;
+      --beam-opacity: 0;  /* 낮에는 빛 없게 */
+      --car-glow: none;
+    }
+
+    /* 자동차 그림의 각 부분이 위 변수를 가져옴 */
+    .car-body  { fill: var(--car-body); }
+    .car-glass { fill: var(--car-glass); }
+    .car-tire  { fill: var(--car-tire); stroke: var(--car-rim); stroke-width: 1.5; }
+    .car-rim   { fill: var(--car-rim); }
+    .car-light { fill: var(--car-light); }
+    .car-tail  { fill: #ff4d4d; }
+    .car-beam  { opacity: var(--beam-opacity); }
+
+    #info {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      padding: 10px;
+      background: var(--titlebar);
+      border: 1px solid var(--border);
+      color: var(--c-text);
+    }
+
+  </style>
+  <script>
+    var x = 400;
+    var y = 280;
+    var step = 10;  //이동 거리
+
+    window.onload = function () {
+      var car = document.getElementById("car");
+      var info = document.getElementById("info");
+
+      //자동차가 페이지의 경계를 나갈 수 없도록
+      function update() {
+        var maxX = document.documentElement.clientWidth - car.offsetWidth;
+        var maxY = document.documentElement.clientHeight - car.offsetHeight;
+        if (x > maxX) x = maxX;
+        if (y > maxY) y = maxY;
+        if (x < 0) x = 0;
+        if (y < 0) y = 0;
+        car.style.left = x + "px";
+        car.style.top = y + "px";
+        info.innerHTML = "현재 좌표 (x, y) = (" + x + ", " + y + ")";
+      }
+
+      document.onkeydown = function (e) {
+        // 왼쪽, 위, 오른쪽, 아래 -> 37, 38, 39, 40
+        switch (e.keyCode) {
+          case 37:
+            x -= step;
+            car.classList.add("left");     // 왼쪽 → 'left' 클래스 붙이기 (그림 뒤집힘)
+            break;
+          case 38:
+            y -= step;
+            break;
+          case 39:
+            x += step;
+            car.classList.remove("left");  // 오른쪽 → 'left' 클래스 떼기 (원래대로)
+            break;
+          case 40:
+            y += step;
+            break;
+        }
+        update();
+      }
+
+      window.onresize = update; //창 크기가 바뀔 때도 적용
+    }
+  </script>
+</head>
+
+<body>
+  <div class="window">
+
+    <div class="titlebar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">dongkyu@portfolio: ~/about</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="라이트 모드로 전환" title="라이트 모드로 전환">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      </button>
+    </div>
+
+    <header>
+      <h1>이름 : 한동규</h1>
+      <p class="subtitle typing">미래가 불확실한 컴공3학년 한동규입니다.</p>
+    </header>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <main>
+      <section>
+        <h2>DOM 구조 활용 : 움직이는 자동차</h2>
+        <p>방향키(←, ↑, →, ↓)를 눌러 자유롭게 운전해보세요.</p>
+        <div id="car">
+          <!-- viewBox="4 5 112 51" = 차체만 딱 감싸는 영역. 전조등 불빛(x 118~140)은 이 밖에 그려져요 -->
+          <svg viewBox="4 5 112 51" aria-hidden="true">
+            <defs>
+              <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff3b0" stop-opacity="0.8" />
+                <stop offset="1" stop-color="#fff3b0" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- 전조등 불빛 -->
+            <path class="car-beam" d="M118 31 L140 20 L140 46 L118 36 Z" fill="url(#beam)" />
+            <!-- 차체(아래쪽)와 지붕 -->
+            <rect class="car-body" x="4" y="26" width="112" height="20" rx="7" />
+            <path class="car-body" d="M26 26 L38 8 Q40 5 44 5 L76 5 Q80 5 83 8 L96 26 Z" />
+            <!-- 유리창 2개 -->
+            <path class="car-glass" d="M33 26 L41 11 Q42 10 44 10 L56 10 L56 26 Z" />
+            <path class="car-glass" d="M62 26 L62 10 L75 10 Q77 10 78.5 12 L89 26 Z" />
+            <!-- 전조등(앞) / 후미등(뒤) -->
+            <rect class="car-light" x="108" y="30" width="8" height="6" rx="3" />
+            <rect class="car-tail" x="4" y="30" width="5" height="6" rx="2" />
+            <!-- 바퀴 2개 -->
+            <circle class="car-tire" cx="30" cy="46" r="9" />
+            <circle class="car-rim" cx="30" cy="46" r="3.5" />
+            <circle class="car-tire" cx="94" cy="46" r="9" />
+            <circle class="car-rim" cx="94" cy="46" r="3.5" />
+          </svg>
+        </div>
+        <div id="info">현재 좌표 (x, y) = (400, 280)</div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="copyright">/* &copy; <span id="year" class="hl"></span> 한동규. All rights reserved. */</p>
+      <p class="built">// built with <span class="hl">HTML</span> · <span class="hl">CSS</span> · <span
+          class="hl">JavaScript</span></p>
+    </footer>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>

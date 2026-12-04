@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Pizza Oder </title>
+  <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); } } catch (e) { }</script>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    #menu_box {
+      border: 1px solid var(--border);
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+    }
+
+    /* style.css의 input { width:100% } 때문에 깨지는 부분 되돌리기 */
+    input[type="checkbox"] { width: auto; }
+    .menu-qty { width: 64px !important; padding: .3rem; }
+    input[type="submit"], input[type="reset"] { width: auto; padding: .5rem 1rem; cursor: pointer; }
+    #total { width: 160px; }
+  </style>
+  <script>
+    /* 기능 1: 가격 계산 함수 */
+    function recalc() {
+      var total = 0;
+      var checks = document.getElementsByClassName("menu-check");
+      var qtys = document.getElementsByClassName("menu-qty");
+
+      for (var i = 0; i < checks.length; i++) {
+        if (checks[i].checked) {
+          var price = parseInt(checks[i].value);
+          var quantity = parseInt(qtys[i].value);
+
+          if (isNaN(quantity) || quantity < 1) {
+            quantity = 1;
+          }
+          total += price * quantity;
+        }
+      }
+      document.getElementById("total").value = total;
+    }
+
+    /* 기능 2: 주소 입력 확인 */
+    function checkAddress(e) {
+      // 주문하기/초기화 버튼을 눌러서 빠져나가는 경우는 validate()가 알려주니 건너뜀
+      if (e.relatedTarget && (e.relatedTarget.type == "submit" || e.relatedTarget.type == "reset")) {
+        return;
+      }
+      var addr = document.getElementById("addr");
+      if (addr.value.trim() == "") {
+        alert("배달 받으실 주소를 반드시 입력해주세요!");
+        // addr.focus() 를 지움: blur 안에서 focus()를 부르면 칸에 갇혀서 알림이 무한 반복됨
+      }
+    }
+
+    /* 기능 3: 주문 전송 제어 */
+    function validate(e) {
+      var total = parseInt(document.getElementById("total").value);
+
+      if (total == 0) {
+        alert("상품을 적어도 하나는 선택해야 주문 가능합니다.");
+        e.preventDefault();
+        return false;
+      }
+
+      // 피자(콤비네이션/페퍼로니) 중 하나는 반드시 선택해야 함
+      var pizzas = document.getElementsByClassName("pizza");
+      var hasPizza = false;
+      for (var i = 0; i < pizzas.length; i++) {
+        if (pizzas[i].checked) {
+          hasPizza = true;
+        }
+      }
+      if (!hasPizza) {
+        alert("피자(콤비네이션 또는 페퍼로니)를 하나 이상 선택해야 주문 가능합니다.");
+        e.preventDefault();
+        return false;
+      }
+
+      // 배달 주소가 비어 있으면 주문 불가
+      var addr = document.getElementById("addr");
+      if (addr.value.trim() == "") {
+        alert("배달 받으실 주소를 반드시 입력해주세요!");
+        addr.focus();
+        e.preventDefault();
+        return false;
+      }
+
+      alert("주문이 완료되었습니다! (총 결제금액: " + total + "원)");
+      e.preventDefault();
+      return false;
+    }
+  </script>
+</head>
+
+<body>
+  <div class="window">
+
+    <div class="titlebar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">dongkyu@portfolio: ~/about</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="라이트 모드로 전환" title="라이트 모드로 전환">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      </button>
+    </div>
+
+    <header>
+      <h1>이름 : 한동규</h1>
+      <p class="subtitle typing">미래가 불확실한 컴공3학년 한동규입니다.</p>
+    </header>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <main>
+      <section>
+        <h2>DOM 구조 활용 : 피자 주문서</h2>
+        <hr>
+        <form action="#" onsubmit="return validate(event)">
+
+          <div id="menu_box">
+            <h4>[메뉴 선택]</h4>
+
+            <div>
+              <input type="checkbox" class="menu-check pizza" value="15000" onchange="recalc()"> 콤비네이션 피자 (15,000원)
+              <input type="number" class="menu-qty" value="1" min="1" style="width: 40px;" onchange="recalc()" onkeyup="recalc()"> 개
+            </div>
+            <div>
+              <input type="checkbox" class="menu-check pizza" value="12000" onchange="recalc()"> 페퍼로니 피자 (12,000원)
+              <input type="number" class="menu-qty" value="1" min="1" style="width: 40px;" onchange="recalc()" onkeyup="recalc()"> 개
+            </div>
+            <div>
+              <input type="checkbox" class="menu-check" value="2000" onchange="recalc()"> 치즈 토핑 추가 (2,000원)
+              <input type="number" class="menu-qty" value="1" min="1" style="width: 40px;" onchange="recalc()" onkeyup="recalc()"> 개
+            </div>
+            <div>
+              <input type="checkbox" class="menu-check" value="1500" onchange="recalc()"> 콜라 1.25L (1,500원)
+              <input type="number" class="menu-qty" value="1" min="1" style="width: 40px;" onchange="recalc()" onkeyup="recalc()"> 개
+            </div>
+          </div>
+
+          배달 주소: <input type="text" id="addr" size="50" onblur="checkAddress(event)" placeholder="주소를 입력하세요">
+          <br><br>
+
+          주문 합계: <input type="text" id="total" value="0" readonly> 원
+          <br><br>
+
+          <input type="submit" value="주문하기">
+          <input type="reset" value="초기화" onclick="setTimeout(recalc, 0)">
+        </form>
+
+      </section>
+    </main>
+
+    <footer>
+      <p class="copyright">/* &copy; <span id="year" class="hl"></span> 한동규. All rights reserved. */</p>
+      <p class="built">// built with <span class="hl">HTML</span> · <span class="hl">CSS</span> · <span
+          class="hl">JavaScript</span></p>
+    </footer>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>

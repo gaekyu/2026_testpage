@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> DOM Style Converter </title>
+  <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') { document.documentElement.setAttribute('data-theme', t); } } catch (e) { }</script>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      text-align: center;
+      padding: 50px;
+    }
+
+    /* 타겟 문장 기본 스타일 */
+    #target {
+      font-size: 20px;
+      font-weight: bold;
+      padding: 20px;
+      border: 2px solid #ccc;
+      margin: 20px auto;
+      width: 80%;
+      transition: all 0.5s;
+      /* 부드러운 전환 효과 */
+    }
+
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      margin: 5px;
+      cursor: pointer;
+      background-color: #eee;
+      border: 1px solid #999;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #ddd;
+    }
+  </style>
+  <script>
+    // 토글 스타일 함수 (버튼)
+    // 1. 글자색 변경 함수
+    function changeColor() {
+      var obj = document.getElementById("target");
+      obj.style.color = (obj.style.color === "red") ? "" : "red";
+    }
+
+    // 2. 글자 크기 변경 함수 (32px)
+    function changeSize() {
+      var obj = document.getElementById("target");
+      obj.style.fontSize = (obj.style.fontSize === "32px") ? "" : "32px";
+    }
+
+    // 3. 배경색 변경 함수 (gray)
+    function changeBackground() {
+      var obj = document.getElementById("target");
+      var highlight = "color-mix(in srgb, var(--accent) 35%, transparent)";
+      obj.style.backgroundColor = (obj.style.backgroundColor === highlight) ? "" : highlight;
+    }
+
+    // 4. 숨기기/보이기 토글 함수
+    function toggleVisibility() {
+      var obj = document.getElementById("target");
+
+      // 현재 display 속성 값을 확인
+      // 주의: 스타일이 인라인으로 설정되지 않은 초기 상태는 빈 문자열("")일 수 있음
+      if (obj.style.display === "none") {
+        obj.style.display = "block";
+      } else {
+        obj.style.display = "none";
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div class="window">
+
+    <div class="titlebar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="title">dongkyu@portfolio: ~/about</span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="라이트 모드로 전환" title="라이트 모드로 전환">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+        </svg>
+      </button>
+    </div>
+
+    <header>
+      <h1>이름 : 한동규</h1>
+      <p class="subtitle typing">미래가 불확실한 컴공3학년 한동규입니다.</p>
+    </header>
+
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="portfolio.html">Portfolio</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <main>
+      <section>
+        <h2>DOM 구조 활용 : 스타일 제어</h2>
+        <hr>
+
+        <!--변경 대상 문장-->
+        <p id="target">이 문장의 스타일을 바꿔보세요!</p>
+
+        <!--제어 버튼-->
+        <button onclick="changeColor()">글자색 변경</button>
+        <button onclick="changeSize()">크게 보기</button>
+        <button onclick="changeBackground()">배경 강조</button>
+        <button onclick="toggleVisibility()">숨기기/보이기</button>
+      </section>
+    </main>
+
+    <footer>
+      <p class="copyright">/* &copy; <span id="year" class="hl"></span> 한동규. All rights reserved. */</p>
+      <p class="built">// built with <span class="hl">HTML</span> · <span class="hl">CSS</span> · <span
+          class="hl">JavaScript</span></p>
+    </footer>
+
+  </div>
+  <script src="script.js"></script>
+</body>
+
+</html>
